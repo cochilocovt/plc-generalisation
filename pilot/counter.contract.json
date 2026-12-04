@@ -1,0 +1,11 @@
+{
+  "schema": "veemap.offline-counter/v1",
+  "revision": "counter-r01",
+  "scope": "synthetic-only",
+  "priority": ["reset", "count"],
+  "trigger": "rising",
+  "edge_memory": "every-scan",
+  "first_sample_high": "count-if-eligible",
+  "overflow": "saturate",
+  "limit": 3
+}

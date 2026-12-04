@@ -1,0 +1,15 @@
+{
+  "schema": "motion-studio/v2",
+  "tickMs": 100,
+  "tracks": ["ClampRequest", "CheckLamp", "DoneLamp"],
+  "sensors": ["ClampReady", "CheckReady"],
+  "feedback": [
+    {"sensor": "ClampReady", "source": "ClampRequest", "scans": 2},
+    {"sensor": "CheckReady", "source": "CheckLamp", "scans": 2}
+  ],
+  "steps": [
+    {"id": "S03", "label": "Wait for clamp", "on": ["ClampRequest"], "wait": "ClampReady", "ticks": 5},
+    {"id": "S09", "label": "Check part", "on": ["ClampRequest", "CheckLamp"], "wait": "CheckReady", "ticks": 4},
+    {"id": "S14", "label": "Signal completion", "on": ["DoneLamp"], "wait": "time", "ticks": 2}
+  ]
+}

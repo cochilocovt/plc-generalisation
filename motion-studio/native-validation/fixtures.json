@@ -1,0 +1,22 @@
+{
+  "schema": "motion-studio/acceptance-v1",
+  "graph": {
+    "schema": "motion-studio/v2",
+    "tickMs": 100,
+    "tracks": ["LampA", "LampB", "UnusedLamp"],
+    "sensors": ["Ack"],
+    "feedback": [],
+    "steps": [
+      {"id":"S01","label":"Wait for acknowledgement","on":["LampA"],"wait":"Ack","ticks":3},
+      {"id":"S02","label":"Indicate","on":["LampB"],"wait":"time","ticks":2},
+      {"id":"S03","label":"Finish","on":["LampA"],"wait":"time","ticks":1}
+    ]
+  },
+  "cases": [
+    {"id":"early-edge","inputs":["S","A","-","-","-"],"expected":["1:0:100","2:0:010","2:1:010","3:0:100","0:0:000"]},
+    {"id":"deadline-edge","inputs":["S","-","-","A","-","-","-"],"expected":["1:0:100","1:1:100","1:2:100","2:0:010","2:1:010","3:0:100","0:0:000"]},
+    {"id":"stale-high","inputs":["A","SA","A","A","A"],"expected":["0:0:000","1:0:100","1:1:100","1:2:100","-1:0:000"]},
+    {"id":"missing-ack","inputs":["S","-","-","-"],"expected":["1:0:100","1:1:100","1:2:100","-1:0:000"]},
+    {"id":"trip-reset-held-start","inputs":["S","TR","RS","S","-","S"],"expected":["1:0:100","-1:0:000","0:0:000","0:0:000","0:0:000","1:0:100"]}
+  ]
+}

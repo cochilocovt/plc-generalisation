@@ -1,0 +1,38 @@
+{
+  "id": "synthetic-event-counter",
+  "revision": "0.1",
+  "scope": "offline simulation only",
+  "task": {
+    "sampling": "one immutable input snapshot per abstract scan",
+    "time_model": "scan order only; no wall-clock timing",
+    "observe": "Total at end of scan"
+  },
+  "inputs": {
+    "EventIn": {"type": "BOOL"},
+    "ResetReq": {"type": "BOOL"},
+    "Productive": {"type": "BOOL"}
+  },
+  "state": {
+    "PreviousEvent": {"type": "BOOL", "initial": false, "retain_on_restart": false},
+    "Total": {"type": "integer", "min": 0, "max": 3, "initial": 0, "retain_on_restart": false}
+  },
+  "rules": [
+    {"id": "R02", "priority": 1, "when": "ResetReq", "set": {"Total": "0"}},
+    {"id": "R01", "priority": 2, "when": "Productive AND EventIn AND NOT PreviousEvent AND Total < 3", "set": {"Total": "Total + 1"}}
+  ],
+  "default": {"Total": "unchanged"},
+  "always_after_rules": {"id": "R03", "set": {"PreviousEvent": "EventIn"}},
+  "startup": {"id": "R04", "first_sample_high_is_rising": true},
+  "range_behavior": {"id": "R05", "overflow_policy": "saturate"},
+  "requirement_trace_map": {
+    "R01": ["T01", "T03"],
+    "R02": ["T02"],
+    "R03": ["T02", "T03"],
+    "R04": ["T05"],
+    "R05": ["T04"]
+  },
+  "unresolved_for_deployment": [
+    "Target task schedules and versions are unpinned.",
+    "No hardware I/O, vendor persistence, or target simulator evidence."
+  ]
+}

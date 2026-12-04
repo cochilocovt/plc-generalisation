@@ -1,0 +1,39 @@
+# Motion Studio
+
+A browser-based authoring and review tool for **digital, sequential motion charts**. No JSON editing, build step, account integration, or controller connection is required for the offline edition. Open `index.html` in a modern desktop browser or host it privately with `core.js`, `keyence.js` and `ui.js`. The provided station is fictional.
+
+[Documentation index](../docs/README.md) · [Architecture](../docs/ARCHITECTURE.md) · [Decisions](../docs/DECISIONS.md) · [Verification](../docs/VERIFICATION.md) · [Codex handoff](../docs/CODEX-HANDOFF.md)
+
+## Operator workflow
+
+1. **Draw the motion graph.** Columns are consecutive steps; rows are symbolic outputs. Click cells to indicate what is on. Add, reorder or remove steps, and open **Configure signals** for additional symbolic output and feedback names.
+2. **Tell the app what a chart cannot imply.** Each step advances after a timed hold or a fresh input rise with a timeout. The UI calculates the nominal milliseconds from the abstract scan interval. It does not silently infer feedback or real I/O addresses.
+3. **Replay, then review.** Link simulated feedback to an output and set its delay, schedule a one-scan external pulse, or let the sensor stay low. Replay a normal cycle, hold a selected feedback input low or high, inject a simulated trip, or test reset followed by a fresh start. Scrub to the exact scan, see the active step and high inputs, and export the trace. The result points to the first unresolved fault and the missing command, stale edge, or response timing when identifiable. To see the difference, switch **Belt** off in **Feed part**: **Normal cycle** now stops on scan 9 instead of passing with a scripted sensor.
+4. **Export.** Save the editable graph, export the Structured Text body or ordered neutral rungs, or choose **Export KV list** for KV STUDIO. Open **KV-8000 device map** to inspect the symbol bindings. In a fresh offline KV-8000 project, paste the list in **Edit → Edit list → Insert**, then convert and test in the simulator. Use graph export for backups or another device. Autosave stays in this browser where supported. [KEYENCE walkthrough](native-validation/keyence/README.md)
+
+No code editing is needed for the graph-first flow. **This is not an arbitrary ST-to-ladder translator.** Both forms are compiled from the same explicit sequence and scan rules. This avoids trying to infer a state machine or physical intent from general-purpose ST. Existing ST porting is a different workflow; it would need an allow-listed dialect parser, a source runtime profile, and equivalence tests before a ladder backend.
+
+## Semantics verified for this release
+
+- Graph: linear steps, 1–8 steps, 1–8 outputs and up to 8 feedback signals. The chart columns are not a scaled timeline. Slots are not physical axes or interpolated motion profiles.
+- Scan: snapshot Boolean inputs, choose at most one transition using the old step, commit the next step once, then update outputs and record input history. Delays are measured in fixed abstract scans, not vendor timer elapsed values. Inputs do not change within a scan in this model.
+- Virtual feedback: a linked sensor is sampled high on the Nth consecutive scan after an output has been on and stays high until that output turns off. A scheduled external pulse is high for only its selected one-based replay scan. Neither signal follows the current step, and the setup changes no generated logic. Projects saved as v1 can be opened; the unchanged built-in example receives its two links, while custom graphs require explicit sensor setup.
+- Decisions: simulated trip beats reset; reset goes to idle and will not restart from a held Start; feedback must rise in the waiting step and wins at the timeout boundary; Idle and Fault have no outputs on in this **synthetic model**. This is not a machine safety claim.
+- The graph evaluator runs outside the compiler. The rung evaluator runs ordered ladder series/parallel branches and actions. A third interpreter reads the actual emitted ST subset. Replays stop on disagreement. This is independent evidence about the supported model, not a certified compiler or a substitute for vendor testing.
+- Internal state expected by the generated body: `Step` and `Age` initially zero, `PrevStart` and `Prev<Feedback>` initially false. `NextStep` and `NextAge` are signed integer working state; `Advanced` and symbolic inputs/outputs are Boolean. Declare and map separately if using a vendor review project. Do not map physical I/O in the initial emulator check.
+
+Run `node test.js` from this directory with Node 18 or newer. The sample model passed **33,824 bounded scan comparisons**, covering every input combination for every prefix of up to three scans. An exhaustive pass also compared **6,272 transitions across all 196 reachable states of the built-in graph**. Five longer named scenarios plus targeted tests cover missing actuator commands, stale feedback, external pulses, timing, a stuck input, simultaneous trip/reset, reset latch behavior, new start, custom symbols, and invalid graph imports. A mutation of the emitted ST trip condition demonstrated that the ST reader runs the emitted text rather than the original rung model.
+
+## Deployment and emulation gates
+
+| Stage | What to add | Evidence required before advancing |
+|---|---|---|
+| Richer virtual plant | Delay ranges and timed falling responses, noisy/bouncing and contradictory inputs, late/missing acknowledgements, jams, scan jitter and restart from each step. Model commanded and actual device state separately. | Controlled seeded faults, an expected result from a separate controls reviewer, and first differing scan when a test fails. |
+| Larger sequence language | Explicit branch conditions, exclusive outputs, retries, manual/auto transitions, and parallel station synchronization. Put these in graph properties rather than guessing from the drawing. | Static checks for impossible or ambiguous transitions, conflicting outputs, missing restart policy, unreachable steps and indefinite waits; test each property with a failing example. |
+| Rockwell native ladder | Generate an L5X rung/routine component against a real blank, version-pinned export. Rockwell [documents L5X ladder rung import](https://www.rockwellautomation.com/en-mde/docs/studio-5000-logix-designer/38-01/contents-ditamap/studio-5000-logix-designer/import-and-export/importing-exporting-logic.html) and [CompactLogix 5380 emulator support](https://www.rockwellautomation.com/en-pl/docs/studio-5000-logix-designer/38-01/contents-ditamap/studio-5000-logix-designer/emulated-controller.html). | Import and re-export in Studio 5000, compare tags and rungs, compile, then replay identical input/output fixtures in a confirmed Logix Echo profile. |
+| KEYENCE editable ladder | List Editor transfer is available for the KV STUDIO 12.41 / KV-8000 profile. | The synthetic fixture was converted, saved and reopened, and 27 simulator results matched. Repeat the conversion and simulator checks for a new graph or version. [Verification procedure](native-validation/keyence/README.md) |
+| Machine readiness | Separately reviewed I/O binding, device models, firmware, task scheduling, retained state, faults, recovery and site acceptance. Dedicated safety engineering outside this generator. | Controls-engineer signoff, supervised hardware-in-the-loop/FAT as appropriate, controlled commissioning and no automatic download. |
+
+This checkout supports motion-graph authoring, replay, and logic exports for single sequential digital flows. Editable ladder has fixture evidence in KV STUDIO 12.41 for KV-8000. Rockwell still requires an authorized blank L5X and the exact IDE and Echo workstation. Machine readiness and the VEEMAP workbook evaluation remain separate gates.
+
+For offline fixtures and the vendor evidence procedure, see the [native import acceptance kit](native-validation/README.md).

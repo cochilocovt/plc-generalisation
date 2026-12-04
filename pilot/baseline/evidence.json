@@ -1,0 +1,45 @@
+{
+  "revision": "counter-r01",
+  "source_sha256": "0d362f4a11c11bcef9c4582f5ac4e89c5ed196e3973e6e8f5bbbc7bd70c90b48",
+  "verification_target": "compiled C shadow vs frozen Python fixtures",
+  "c_compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "st_executed": false,
+  "vendor_simulators_run": [],
+  "named_cases_passed": {
+    "T01 held event": true,
+    "T02 reset wins": true,
+    "T03 no deferred edge": true,
+    "T04 saturation": true,
+    "T05 initial high": true
+  },
+  "bounded_comparison": {
+    "sequences": 4680,
+    "observations": 18056,
+    "mismatches": 0,
+    "first_difference": null
+  },
+  "detected_policy_changes": {
+    "level-sensitive": [
+      "T01",
+      "T02",
+      "T03"
+    ],
+    "event-first": [
+      "T02"
+    ],
+    "gated-edge-memory": [
+      "T02",
+      "T03"
+    ],
+    "wrap": [
+      "T04"
+    ],
+    "startup-sample-only": [
+      "T01",
+      "T02",
+      "T04",
+      "T05"
+    ]
+  },
+  "passed": true
+}

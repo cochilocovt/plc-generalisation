@@ -1,0 +1,15 @@
+symbol,device,type,role
+Start,MR100,BOOL,input
+Reset,MR101,BOOL,input
+Trip,MR102,BOOL,input
+Ack,MR103,BOOL,input
+LampA,MR104,BOOL,output
+LampB,MR105,BOOL,output
+UnusedLamp,MR106,BOOL,output
+Advanced,MR107,BOOL,state
+PrevStart,MR108,BOOL,history
+PrevAck,MR109,BOOL,history
+Step,DM0,signed16,state
+Age,DM1,signed16,state
+NextStep,DM2,signed16,state
+NextAge,DM3,signed16,state

@@ -1,0 +1,6 @@
+# Keep recorded artifact bytes stable for the SHA-256 checks.
+ide-evidence/motion-kv-list.txt -text whitespace=cr-at-eol
+ide-evidence/motion-kv-device-map.csv -text whitespace=cr-at-eol
+simulator-evidence/captured.csv -text whitespace=cr-at-eol
+simulator-evidence/observed-words.json -text
+MotionStudio*/** -text

@@ -1,0 +1,7 @@
+/Vicks_PLC_Program/
+/output/
+/motion-studio/native-validation/keyence/tt/
+/motion-studio/native-validation/keyence/testtt/
+__pycache__/
+*.pyc
+/docs/plc_research_papers/*.pdf
